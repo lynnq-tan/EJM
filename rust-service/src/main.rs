@@ -14,7 +14,6 @@ use ejm::grafico_service_server::{GraficoService, GraficoServiceServer};
 use ejm::prospeccao_service_server::{ProspeccaoService, ProspeccaoServiceServer};
 use ejm::*;
 
-mod ml;
 
 /// Áreas de atuação da EJ e palavras-chave associadas.
 const AREAS: &[(&str, &[&str])] = &[
@@ -662,18 +661,13 @@ impl GraficoService for GraficoServiceImpl {
 // ---------------------------------------------------------------------------
 
 /// `ejm-rust-service --rastrear "Empresa LTDA"` imprime JSON no stdout.
-/// `ejm-rust-service --inteligencia` roda o motor de ML/matching no SQLite.
+/// O modo `--inteligencia` fica indisponível nesta branch porque o módulo
+/// de ML ainda não existe no projeto original.
 /// São as pontes usadas pelo Rails, sem precisar compilar a gem `grpc`.
 fn executar_cli(args: &[String]) -> bool {
     if args.iter().any(|a| a == "--inteligencia") {
-        match abrir_banco().and_then(|conexao| ml::gerar_inteligencia(&conexao)) {
-            Ok(dados) => println!("{dados}"),
-            Err(erro) => {
-                eprintln!("{erro}");
-                std::process::exit(3);
-            }
-        }
-        return true;
+        eprintln!("módulo de ML ainda não existe no projeto original");
+        std::process::exit(3);
     }
 
     let Some(posicao) = args.iter().position(|a| a == "--rastrear") else {

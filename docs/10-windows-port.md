@@ -65,5 +65,7 @@ instalador com Inno Setup e publica o instalador como artefato. Em tag
 
 - A tela Qt de Inteligência foi omitida nesta branch porque
   `inteligenciawidget.cpp` e `inteligenciawidget.h` ainda não existem no
-  projeto original. O backend e o serviço Rust continuam no pacote para o
-  autor adicionar a tela depois.
+  projeto original. O módulo Rust de ML também ainda não existe, então o
+  modo `--inteligencia` responde indisponível nesta branch. O restante do
+  backend e do serviço Rust continua no pacote para o autor adicionar a
+  tela e o ML depois.
