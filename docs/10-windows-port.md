@@ -62,3 +62,8 @@ instalador com Inno Setup e publica o instalador como artefato. Em tag
   A abertura visual completa ainda deve ser conferida numa máquina Windows.
 - Qt Charts e demais componentes Qt seguem as licenças dos módulos usados.
   Antes de distribuição comercial, conferir as obrigações aplicáveis.
+
+- A tela Qt de Inteligência foi omitida nesta branch porque
+  `inteligenciawidget.cpp` e `inteligenciawidget.h` ainda não existem no
+  projeto original. O backend e o serviço Rust continuam no pacote para o
+  autor adicionar a tela depois.
