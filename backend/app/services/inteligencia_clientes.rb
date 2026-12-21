@@ -49,8 +49,11 @@ class InteligenciaClientes
     candidatos = [
       ENV['EJM_RUST_BIN'],
       Rails.root.join('../ejm-rust-service').to_s,
+      Rails.root.join('../ejm-rust-service.exe').to_s,
       Rails.root.join('../rust-service/target/release/ejm-rust-service').to_s,
+      Rails.root.join('../rust-service/target/release/ejm-rust-service.exe').to_s,
       Rails.root.join('../rust-service/target/debug/ejm-rust-service').to_s,
+      Rails.root.join('../rust-service/target/debug/ejm-rust-service.exe').to_s,
       '/usr/bin/ejm-rust-service'
     ].compact
 
@@ -59,7 +62,7 @@ class InteligenciaClientes
 
   def executar_binario(bin)
     ambiente = { 'EJM_DB_PATH' => caminho_banco }
-    Open3.popen3(ambiente, bin, '--inteligencia', pgroup: true) do |stdin, saida_io, erro_io, wait_thr|
+    Open3.popen3(ambiente, bin, '--inteligencia', **opcoes_processo) do |stdin, saida_io, erro_io, wait_thr|
       stdin.close
       saida = Thread.new { saida_io.read }
       erro = Thread.new { erro_io.read }
@@ -75,8 +78,16 @@ class InteligenciaClientes
     end
   end
 
+  def opcoes_processo
+    Gem.win_platform? ? {} : { pgroup: true }
+  end
+
   def encerrar_processo(pid)
-    Process.kill('KILL', -pid)
+    if Gem.win_platform?
+      Process.kill('KILL', pid)
+    else
+      Process.kill('KILL', -pid)
+    end
   rescue StandardError
     nil
   end

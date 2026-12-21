@@ -47,7 +47,11 @@ set(RESOURCES
     resources/resources.qrc
 )
 
-add_executable(${PROJECT_NAME} ${SOURCES} ${HEADERS} ${RESOURCES})
+if(WIN32)
+    add_executable(${PROJECT_NAME} WIN32 ${SOURCES} ${HEADERS} ${RESOURCES})
+else()
+    add_executable(${PROJECT_NAME} ${SOURCES} ${HEADERS} ${RESOURCES})
+endif()
 
 target_link_libraries(${PROJECT_NAME} PRIVATE
     Qt5::Widgets

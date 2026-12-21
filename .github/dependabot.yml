@@ -3,17 +3,38 @@ updates:
   - package-ecosystem: bundler
     directory: "/backend"
     schedule:
-      interval: daily
-    open-pull-requests-limit: 10
+      interval: monthly
+    open-pull-requests-limit: 1
+    groups:
+      ruby:
+        patterns: ["*"]
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: [version-update:semver-major]
 
   - package-ecosystem: cargo
     directory: "/rust-service"
     schedule:
-      interval: daily
-    open-pull-requests-limit: 10
+      interval: monthly
+    open-pull-requests-limit: 1
+    groups:
+      rust:
+        patterns: ["*"]
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: [version-update:semver-major]
 
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
-      interval: daily
-    open-pull-requests-limit: 10
+      interval: monthly
+    open-pull-requests-limit: 1
+    groups:
+      actions:
+        patterns: ["*"]
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: [version-update:semver-major]

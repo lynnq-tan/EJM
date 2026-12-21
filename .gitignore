@@ -55,3 +55,6 @@ EJM-x86_64.tar.gz
 
 # Diagramas renderizados (docs/diagramas)
 docs/diagramas/
+
+# Windows packaging
+dist/

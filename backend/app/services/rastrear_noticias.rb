@@ -49,8 +49,11 @@ class RastrearNoticias
     candidatos = [
       ENV['EJM_RUST_BIN'],
       Rails.root.join('../ejm-rust-service').to_s,
+      Rails.root.join('../ejm-rust-service.exe').to_s,
       Rails.root.join('../rust-service/target/release/ejm-rust-service').to_s,
+      Rails.root.join('../rust-service/target/release/ejm-rust-service.exe').to_s,
       Rails.root.join('../rust-service/target/debug/ejm-rust-service').to_s,
+      Rails.root.join('../rust-service/target/debug/ejm-rust-service.exe').to_s,
       '/usr/bin/ejm-rust-service'
     ].compact
 

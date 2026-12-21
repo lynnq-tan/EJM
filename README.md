@@ -17,6 +17,10 @@ Sistema desktop para gestão da Empresa Júnior da Fatec de Capão Bonito - SP.
 | Deploy | Executável único (`EJM-x86_64.run`) / AppImage | frontend + backend + Qt 5 + Ruby |
 | Visual | Fusion com tema claro moderno (QSS) | — |
 
+> **Porte para Windows:** a branch `windows/port` é um porte mantido por
+> Lynnq-tan a partir deste EJM original de Mateus Iuri Rocha. Ela só compila,
+> empacota e testa o programa no Windows. Veja `docs/10-windows-port.md`.
+
 ## Funcionalidades
 
 - Gestão de projetos multidisciplinares (aprovar/reprovar/iniciar/concluir)

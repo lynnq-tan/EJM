@@ -1,0 +1,113 @@
+name: Windows EXE
+
+# Porte para Windows mantido por Lynnq-tan a partir do EJM original de
+# Mateus Iuri Rocha. Este workflow só compila e empacota o programa.
+
+on:
+  push:
+    branches: [windows/port]
+    tags: ["windows-v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-exe-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build, smoke test and package
+    runs-on: windows-2022
+    permissions:
+      contents: write
+    env:
+      EJM_VERSION: "0.3.0"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install Qt 5.15.2
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: "5.15.2"
+          host: windows
+          target: desktop
+          arch: win64_msvc2019_64
+          modules: qtcharts
+          cache: true
+
+      - name: Install Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          working-directory: backend
+          bundler-cache: true
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Install protoc
+        shell: pwsh
+        run: choco install protoc --no-progress -y
+
+      - name: Build frontend Qt
+        shell: pwsh
+        run: |
+          cmake -S frontend -B frontend/build -G "Visual Studio 17 2022" -A x64 -DCMAKE_BUILD_TYPE=Release
+          cmake --build frontend/build --config Release --parallel
+
+      - name: Build Rust service
+        shell: pwsh
+        working-directory: rust-service
+        run: |
+          cargo test --release
+          cargo build --release --target x86_64-pc-windows-msvc
+          New-Item -ItemType Directory -Path target\release -Force | Out-Null
+          Copy-Item target\x86_64-pc-windows-msvc\release\ejm-rust-service.exe target\release\ejm-rust-service.exe -Force
+
+      - name: Stage Windows application
+        shell: pwsh
+        run: ./packaging/windows/build.ps1 -Version $env:EJM_VERSION
+
+      - name: Smoke test launcher and backend
+        shell: pwsh
+        run: |
+          $env:EJM_DATA_DIR = Join-Path $env:RUNNER_TEMP "ejm-smoke-data"
+          $env:EJM_PORT = "3100"
+          $env:EJM_SMOKE_TEST = "1"
+          & ./dist/app/EJM.ps1
+          if ($LASTEXITCODE -ne 0) { throw "Smoke test falhou com código $LASTEXITCODE" }
+
+      - name: Build installer
+        shell: pwsh
+        run: |
+          $iscc = Get-Command ISCC.exe -ErrorAction SilentlyContinue
+          if (-not $iscc) {
+            choco install innosetup --no-progress -y
+            $env:Path += ";C:\Program Files (x86)\Inno Setup 6"
+          }
+          ISCC.exe "/DAppVersion=$env:EJM_VERSION" packaging/windows/installer.iss
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup falhou com código $LASTEXITCODE" }
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: EJM-windows-installer
+          path: dist/installer/*.exe
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $installer = Get-ChildItem dist/installer/*.exe | Select-Object -First 1
+          gh release create $env:GITHUB_REF_NAME $installer.FullName `
+            --title "EJM $env:GITHUB_REF_NAME" `
+            --notes "Porte para Windows mantido por Lynnq-tan a partir do EJM original de Mateus Iuri Rocha. Instalador Windows gerado pelo CI da branch windows/port."
