@@ -62,3 +62,5 @@ Copy-Item (Join-Path $PSScriptRoot "EJM.ps1") (Join-Path $Stage "EJM.ps1")
 Set-Content -Path (Join-Path $Stage "VERSION") -Value $Version -Encoding ascii -NoNewline
 
 Write-Host "Aplicação Windows preparada em $Stage"
+
+exit 0
