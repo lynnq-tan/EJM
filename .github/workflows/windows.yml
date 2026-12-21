@@ -83,6 +83,23 @@ jobs:
           & ./dist/app/EJM.ps1
           if ($LASTEXITCODE -ne 0) { throw "Smoke test falhou com código $LASTEXITCODE" }
 
+      - name: Capture screenshots
+        shell: pwsh
+        run: |
+          $env:EJM_DATA_DIR = Join-Path $env:RUNNER_TEMP "ejm-screenshot-data"
+          $env:EJM_PORT = "3101"
+          $env:EJM_SCREENSHOT_DIR = Join-Path $PWD "dist/screenshots"
+          & ./dist/app/EJM.ps1
+          if ($LASTEXITCODE -ne 0) { throw "Capturas falharam com código $LASTEXITCODE" }
+          Get-ChildItem dist/screenshots/*.png | ForEach-Object { Write-Host $_.Name $_.Length }
+
+      - name: Upload screenshots artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: EJM-windows-screenshots
+          path: dist/screenshots/*.png
+          if-no-files-found: error
+
       - name: Build installer
         shell: pwsh
         run: |

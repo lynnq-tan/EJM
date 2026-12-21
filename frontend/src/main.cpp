@@ -2,6 +2,11 @@
 #include <QFont>
 #include <QPalette>
 #include <QStyleFactory>
+#include <QDir>
+#include <QJsonDocument>
+#include <QPushButton>
+#include <QTimer>
+#include <functional>
 #include "mainwindow.h"
 #include "loginwindow.h"
 
@@ -205,6 +210,64 @@ QDialogButtonBox QPushButton {
 }
 )QSS";
 
+
+static int executarCapturas(QApplication &app, const QString &diretorio,
+                            const QString &token, const QJsonObject &usuario)
+{
+    QDir().mkpath(diretorio);
+
+    auto *login = new LoginWindow;
+    login->show();
+
+    QTimer::singleShot(900, &app, [&app, diretorio, token, usuario, login]() {
+        login->grab().save(QDir(diretorio).filePath("00-login.png"));
+        login->close();
+        login->deleteLater();
+
+        auto *janela = new MainWindow(token, usuario);
+        janela->resize(1400, 880);
+        janela->show();
+
+        const QVector<QPair<QString, QString>> paginas = {
+            {"01-painel.png", "Painel de Decisão"},
+            {"02-projetos.png", "Projetos"},
+            {"03-clientes.png", "Clientes"},
+            {"04-colaboradores.png", "Colaboradores"},
+            {"05-prospeccao.png", "Prospecção"},
+            {"06-contratos.png", "Contratos"},
+            {"07-financeiro.png", "Financeiro"},
+            {"08-diretoria.png", "Diretoria"},
+            {"09-perfil.png", "Meu Perfil"},
+        };
+
+        auto capturar = std::make_shared<std::function<void(int)>>();
+        *capturar = [&app, diretorio, janela, paginas, capturar](int indice) {
+            if (indice >= paginas.size()) {
+                janela->close();
+                app.quit();
+                return;
+            }
+
+            const auto pagina = paginas.at(indice);
+            for (QPushButton *botao : janela->findChildren<QPushButton *>()) {
+                if (botao->text().contains(pagina.second)) {
+                    botao->click();
+                    break;
+                }
+            }
+
+            QTimer::singleShot(2200, &app, [&app, diretorio, janela, pagina, capturar, indice]() {
+                janela->grab().save(QDir(diretorio).filePath(pagina.first));
+                (*capturar)(indice + 1);
+            });
+        };
+
+        QTimer::singleShot(800, &app, [capturar]() { (*capturar)(0); });
+    });
+
+    return app.exec();
+}
+
 int main(int argc, char *argv[])
 {
     QApplication app(argc, argv);
@@ -232,6 +295,14 @@ int main(int argc, char *argv[])
     app.setPalette(p);
 
     app.setStyleSheet(ESTILO_GLOBAL);
+
+    const QString diretorioCapturas = qEnvironmentVariable("EJM_SCREENSHOT_DIR");
+    const QString tokenCapturas = qEnvironmentVariable("EJM_SCREENSHOT_TOKEN");
+    if (!diretorioCapturas.isEmpty() && !tokenCapturas.isEmpty()) {
+        const QJsonObject usuario = QJsonDocument::fromJson(
+            qEnvironmentVariable("EJM_SCREENSHOT_USER").toUtf8()).object();
+        return executarCapturas(app, diretorioCapturas, tokenCapturas, usuario);
+    }
 
     LoginWindow loginWindow;
 

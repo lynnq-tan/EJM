@@ -69,3 +69,6 @@ instalador com Inno Setup e publica o instalador como artefato. Em tag
   modo `--inteligencia` responde indisponível nesta branch. O restante do
   backend e do serviço Rust continua no pacote para o autor adicionar a
   tela e o ML depois.
+
+- O CI também captura telas do login e dos módulos com dados de seed e
+  publica as imagens como artefato `EJM-windows-screenshots`.

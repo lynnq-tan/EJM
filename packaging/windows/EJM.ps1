@@ -18,12 +18,13 @@ $RubyExe = Join-Path $RubyBin "ruby.exe"
 $BundleBat = Join-Path $RubyBin "bundle.bat"
 $Port = if ($env:EJM_PORT) { [int]$env:EJM_PORT } else { 3000 }
 $SmokeTest = $env:EJM_SMOKE_TEST -eq "1"
+$ScreenshotDir = $env:EJM_SCREENSHOT_DIR
 $PumaProcess = $null
 
 function Show-Error {
     param([string]$Message)
     Write-Error $Message
-    if (-not $SmokeTest) {
+    if (-not $SmokeTest -and -not $ScreenshotDir) {
         Add-Type -AssemblyName PresentationFramework
         [System.Windows.MessageBox]::Show($Message, "EJM", "OK", "Error") | Out-Null
     }
@@ -159,6 +160,14 @@ production:
     }
 
     $env:EJM_API_URL = "http://127.0.0.1:$Port/api/v1"
+    if ($ScreenshotDir) {
+        New-Item -ItemType Directory -Path $ScreenshotDir -Force | Out-Null
+        $body = @{ ra = "2024001"; senha = "123456" } | ConvertTo-Json
+        $login = Invoke-RestMethod -Uri "http://127.0.0.1:$Port/api/v1/auth/login" `
+            -Method Post -ContentType "application/json" -Body $body -TimeoutSec 10
+        $env:EJM_SCREENSHOT_TOKEN = $login.token
+        $env:EJM_SCREENSHOT_USER = $login.diretor | ConvertTo-Json -Compress
+    }
     $frontend = Start-Process -FilePath $FrontendBin -WorkingDirectory $AppRoot -PassThru
     $frontend.WaitForExit()
     exit $frontend.ExitCode
