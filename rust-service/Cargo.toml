@@ -8,17 +8,18 @@ license = "MIT"
 [dependencies]
 # Servidor gRPC
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal"] }
-tonic = "0.8"
-prost = "0.11"
+tonic = "0.14"
+tonic-prost = "0.14"
+prost = "0.14"
 # Log
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 # Rastreamento de notícias (RSS) e modo CLI
 reqwest = { version = "0.12", default-features = false, features = ["blocking", "rustls-tls"] }
-quick-xml = "0.36"
+quick-xml = "0.42"
 serde_json = "1"
 # Agregações de gráficos lendo o SQLite do Rails
-rusqlite = { version = "0.32", features = ["bundled"] }
+rusqlite = { version = "0.44", features = ["bundled"] }
 
 [build-dependencies]
-tonic-build = "0.8"
+tonic-prost-build = "0.14"

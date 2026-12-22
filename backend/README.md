@@ -44,6 +44,8 @@ Credenciais de teste: RA `2024001`–`2024005`, senha `123456`.
 - `app/lib/json_web_token.rb` — encode/decode JWT (HS256)
 - `app/services/rastrear_noticias.rb` — ponte com o binário Rust
   (`ejm-rust-service --rastrear NOME`)
+- `app/services/inteligencia_clientes.rb` — ponte com o motor de ML do Rust
+  (`ejm-rust-service --inteligencia`, lendo o SQLite via `EJM_DB_PATH`)
 - `app/controllers/application_controller.rb` — autenticação + filtros de RBAC
 
 ## Endpoints principais
@@ -51,6 +53,8 @@ Credenciais de teste: RA `2024001`–`2024005`, senha `123456`.
 - `POST /api/v1/auth/login` (RA + senha) → `{ token, diretor }`
 - `GET /api/v1/dashboard`
 - `GET /api/v1/graficos` (séries agregadas para os gráficos)
+- `GET /api/v1/inteligencia` (ML/DL: propensão de prospecções, potencial de
+  clientes, prestações por área/curso e alunos recomendados)
 - `GET /api/v1/auth/me` e `PUT /api/v1/auth/perfil` (conta logada)
 - CRUD de `projetos`, `clientes`, `colaboradores`, `diretorias`, `area_atuacoes`
 - `GET /api/v1/contratos` e `GET /api/v1/projetos/:id/contratos`
@@ -60,7 +64,7 @@ Credenciais de teste: RA `2024001`–`2024005`, senha `123456`.
 ## Variáveis de ambiente
 
 - `EJM_JWT_SECRET` — segredo do JWT (padrão: `secret_key_base`)
-- `EJM_RUST_BIN` — caminho do binário Rust (padrão: `../rust-service/target/{release,debug}`)
+- `EJM_RUST_BIN` — caminho do binário Rust (padrão: `../ejm-rust-service` ou `../rust-service/target/{release,debug}`)
 - `EJM_DB_PATH` / `EJM_RAIZ` — banco e raiz usados pelo serviço Rust
 - `EJM_FORCE_SSL=true` — força HTTPS (deploy atrás de proxy TLS)
 

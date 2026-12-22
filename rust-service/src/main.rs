@@ -14,6 +14,7 @@ use ejm::grafico_service_server::{GraficoService, GraficoServiceServer};
 use ejm::prospeccao_service_server::{ProspeccaoService, ProspeccaoServiceServer};
 use ejm::*;
 
+mod ml;
 
 /// Áreas de atuação da EJ e palavras-chave associadas.
 const AREAS: &[(&str, &[&str])] = &[
@@ -373,21 +374,23 @@ fn parse_rss(xml: &str) -> Vec<(String, String, String)> {
 
     loop {
         match reader.read_event() {
-            Ok(Event::Start(e)) => match e.name().as_ref() {
-                b"item" => {
+            Ok(Event::Start(e)) => match e.name().into_inner() {
+                "item" => {
                     dentro_item = true;
                     titulo.clear();
                     link.clear();
                     data.clear();
                 }
-                b"title" if dentro_item => campo = "title".to_string(),
-                b"link" if dentro_item => campo = "link".to_string(),
-                b"pubDate" if dentro_item => campo = "pubDate".to_string(),
+                "title" if dentro_item => campo = "title".to_string(),
+                "link" if dentro_item => campo = "link".to_string(),
+                "pubDate" if dentro_item => campo = "pubDate".to_string(),
                 _ => {}
             },
             Ok(Event::Text(e)) => {
                 if dentro_item && !campo.is_empty() {
-                    let texto = e.unescape().map(|t| t.into_owned()).unwrap_or_default();
+                    let texto = quick_xml::escape::unescape(&e)
+                        .map(|t| t.into_owned())
+                        .unwrap_or_default();
                     match campo.as_str() {
                         "title" => titulo.push_str(&texto),
                         "link" => link.push_str(&texto),
@@ -396,8 +399,8 @@ fn parse_rss(xml: &str) -> Vec<(String, String, String)> {
                     }
                 }
             }
-            Ok(Event::End(e)) => match e.name().as_ref() {
-                b"item" => {
+            Ok(Event::End(e)) => match e.name().into_inner() {
+                "item" => {
                     dentro_item = false;
                     if !titulo.trim().is_empty() {
                         itens.push((
@@ -408,7 +411,7 @@ fn parse_rss(xml: &str) -> Vec<(String, String, String)> {
                     }
                     campo.clear();
                 }
-                b"title" | b"link" | b"pubDate" => campo.clear(),
+                "title" | "link" | "pubDate" => campo.clear(),
                 _ => {}
             },
             Ok(Event::Eof) => break,
@@ -661,13 +664,18 @@ impl GraficoService for GraficoServiceImpl {
 // ---------------------------------------------------------------------------
 
 /// `ejm-rust-service --rastrear "Empresa LTDA"` imprime JSON no stdout.
-/// O modo `--inteligencia` fica indisponível nesta branch porque o módulo
-/// de ML ainda não existe no projeto original.
+/// `ejm-rust-service --inteligencia` roda o motor de ML/matching no SQLite.
 /// São as pontes usadas pelo Rails, sem precisar compilar a gem `grpc`.
 fn executar_cli(args: &[String]) -> bool {
     if args.iter().any(|a| a == "--inteligencia") {
-        eprintln!("módulo de ML ainda não existe no projeto original");
-        std::process::exit(3);
+        match abrir_banco().and_then(|conexao| ml::gerar_inteligencia(&conexao)) {
+            Ok(dados) => println!("{dados}"),
+            Err(erro) => {
+                eprintln!("{erro}");
+                std::process::exit(3);
+            }
+        }
+        return true;
     }
 
     let Some(posicao) = args.iter().position(|a| a == "--rastrear") else {

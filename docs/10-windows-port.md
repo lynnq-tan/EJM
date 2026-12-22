@@ -51,7 +51,7 @@ O workflow `.github/workflows/windows.yml` roda em push na branch
 `windows/port`, em pull request, manualmente e em tags `windows-v*`.
 
 Ele compila frontend, backend e serviço Rust num runner Windows, monta
-`dist/app`, roda um smoke test do launcher com banco temporário, gera o
+`dist/app`, roda um smoke test do launcher com banco temporário, incluindo login, gráficos e Inteligência, gera o
 instalador com Inno Setup e publica o instalador como artefato. Em tag
 `windows-v*`, também publica uma GitHub Release com o instalador.
 
@@ -63,12 +63,8 @@ instalador com Inno Setup e publica o instalador como artefato. Em tag
 - Qt Charts e demais componentes Qt seguem as licenças dos módulos usados.
   Antes de distribuição comercial, conferir as obrigações aplicáveis.
 
-- A tela Qt de Inteligência foi omitida nesta branch porque
-  `inteligenciawidget.cpp` e `inteligenciawidget.h` ainda não existem no
-  projeto original. O módulo Rust de ML também ainda não existe, então o
-  modo `--inteligencia` responde indisponível nesta branch. O restante do
-  backend e do serviço Rust continua no pacote para o autor adicionar a
-  tela e o ML depois.
-
+- A tela Qt de Inteligência e o módulo Rust de ML/DL da main atual entram
+  no pacote. O smoke test chama o endpoint de Inteligência, que executa o
+  binário Rust empacotado, e o CI captura também essa tela.
 - O CI também captura telas do login e dos módulos com dados de seed e
   publica as imagens como artefato `EJM-windows-screenshots`.

@@ -1,5 +1,6 @@
 #include "mainwindow.h"
 #include "dashboardwidget.h"
+#include "inteligenciawidget.h"
 #include "projetoswidget.h"
 #include "clienteswidget.h"
 #include "colaboradoreswidget.h"
@@ -150,6 +151,7 @@ void MainWindow::setupSidebar()
     };
 
     dashboardWidget = new DashboardWidget(apiClient);
+    inteligenciaWidget = new InteligenciaWidget(apiClient);
     projetosWidget = new ProjetosWidget(apiClient);
     clientesWidget = new ClientesWidget(apiClient);
     colaboradoresWidget = new ColaboradoresWidget(apiClient);
@@ -161,6 +163,7 @@ void MainWindow::setupSidebar()
     perfilWidget->setUsuario(usuarioAtual);
 
     stackedWidget->addWidget(dashboardWidget);
+    stackedWidget->addWidget(inteligenciaWidget);
     stackedWidget->addWidget(projetosWidget);
     stackedWidget->addWidget(clientesWidget);
     stackedWidget->addWidget(colaboradoresWidget);
@@ -175,6 +178,7 @@ void MainWindow::setupSidebar()
     sidebarLayout->addWidget(createSidebarButton("◉  Clientes", &MainWindow::showClientes));
     sidebarLayout->addWidget(createSidebarButton("◍  Colaboradores", &MainWindow::showColaboradores));
     sidebarLayout->addWidget(createSidebarButton("◈  Prospecção", &MainWindow::showProspeccao));
+    sidebarLayout->addWidget(createSidebarButton("◆  Inteligência", &MainWindow::showInteligencia));
     sidebarLayout->addWidget(createSidebarButton("▣  Contratos", &MainWindow::showContratos));
     sidebarLayout->addWidget(createSidebarButton("▥  Financeiro", &MainWindow::showFinanceiros));
     sidebarLayout->addWidget(createSidebarButton("◐  Diretoria", &MainWindow::showDiretoria));
@@ -217,14 +221,15 @@ void MainWindow::setupSidebar()
 }
 
 void MainWindow::showDashboard() { selectButton(0); stackedWidget->setCurrentIndex(0); dashboardWidget->refresh(); }
-void MainWindow::showProjetos() { selectButton(1); stackedWidget->setCurrentIndex(1); projetosWidget->refresh(); }
-void MainWindow::showClientes() { selectButton(2); stackedWidget->setCurrentIndex(2); clientesWidget->refresh(); }
-void MainWindow::showColaboradores() { selectButton(3); stackedWidget->setCurrentIndex(3); colaboradoresWidget->refresh(); }
-void MainWindow::showProspeccao() { selectButton(4); stackedWidget->setCurrentIndex(4); prospeccaoWidget->refresh(); }
-void MainWindow::showContratos() { selectButton(5); stackedWidget->setCurrentIndex(5); contratosWidget->refresh(); }
-void MainWindow::showFinanceiros() { selectButton(6); stackedWidget->setCurrentIndex(6); financeirosWidget->refresh(); }
-void MainWindow::showDiretoria() { selectButton(7); stackedWidget->setCurrentIndex(7); diretoriaWidget->refresh(); }
-void MainWindow::showPerfil() { selectButton(8); stackedWidget->setCurrentIndex(8); perfilWidget->refresh(); }
+void MainWindow::showProjetos() { selectButton(1); stackedWidget->setCurrentIndex(2); projetosWidget->refresh(); }
+void MainWindow::showClientes() { selectButton(2); stackedWidget->setCurrentIndex(3); clientesWidget->refresh(); }
+void MainWindow::showColaboradores() { selectButton(3); stackedWidget->setCurrentIndex(4); colaboradoresWidget->refresh(); }
+void MainWindow::showProspeccao() { selectButton(4); stackedWidget->setCurrentIndex(5); prospeccaoWidget->refresh(); }
+void MainWindow::showInteligencia() { selectButton(5); stackedWidget->setCurrentIndex(1); inteligenciaWidget->refresh(); }
+void MainWindow::showContratos() { selectButton(6); stackedWidget->setCurrentIndex(6); contratosWidget->refresh(); }
+void MainWindow::showFinanceiros() { selectButton(7); stackedWidget->setCurrentIndex(7); financeirosWidget->refresh(); }
+void MainWindow::showDiretoria() { selectButton(8); stackedWidget->setCurrentIndex(8); diretoriaWidget->refresh(); }
+void MainWindow::showPerfil() { selectButton(9); stackedWidget->setCurrentIndex(9); perfilWidget->refresh(); }
 
 void MainWindow::logout()
 {

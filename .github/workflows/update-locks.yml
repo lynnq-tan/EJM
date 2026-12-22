@@ -1,0 +1,31 @@
+name: Atualizar lockfiles
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  locks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: lynnq/ejm-deps-integration
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+          working-directory: backend
+          bundler-cache: false
+      - name: Atualizar gems
+        working-directory: backend
+        run: bundle update rails sqlite3 jwt bootsnap brakeman debug puma
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Atualizar crates
+        working-directory: rust-service
+        run: cargo generate-lockfile
+      - name: Commitar lockfiles
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add backend/Gemfile.lock rust-service/Cargo.lock
+          git diff --cached --quiet || git commit -m "deps: atualiza lockfiles"
+          git push

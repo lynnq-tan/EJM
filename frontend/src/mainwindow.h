@@ -11,6 +11,7 @@
 #include "api_client.h"
 
 class DashboardWidget;
+class InteligenciaWidget;
 class ProjetosWidget;
 class ClientesWidget;
 class ColaboradoresWidget;
@@ -30,6 +31,7 @@ public:
 
 private slots:
     void showDashboard();
+    void showInteligencia();
     void showProjetos();
     void showClientes();
     void showColaboradores();
@@ -50,6 +52,7 @@ private:
     ApiClient *apiClient;
 
     DashboardWidget *dashboardWidget;
+    InteligenciaWidget *inteligenciaWidget;
     ProjetosWidget *projetosWidget;
     ClientesWidget *clientesWidget;
     ColaboradoresWidget *colaboradoresWidget;

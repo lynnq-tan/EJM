@@ -19,6 +19,7 @@ set(SOURCES
     src/clienteswidget.cpp
     src/colaboradoreswidget.cpp
     src/prospeccaowidget.cpp
+    src/inteligenciawidget.cpp
     src/contratoswidget.cpp
     src/financeiroswidget.cpp
     src/diretoriawidget.cpp
@@ -34,6 +35,7 @@ set(HEADERS
     src/clienteswidget.h
     src/colaboradoreswidget.h
     src/prospeccaowidget.h
+    src/inteligenciawidget.h
     src/contratoswidget.h
     src/financeiroswidget.h
     src/diretoriawidget.h

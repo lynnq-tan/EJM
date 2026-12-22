@@ -20,12 +20,15 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
-          # Lê backend/.ruby-version e backend/Gemfile.lock
+          ruby-version: "3.4"
           working-directory: backend
-          bundler-cache: true
+          bundler-cache: false
+
+      - name: Instalar gems
+        run: bundle install --jobs 4 --retry 3
 
       - name: Brakeman
-        run: bin/brakeman --no-pager
+        run: bundle exec brakeman --no-pager -f github
 
       - name: RuboCop
         run: bin/rubocop -f github

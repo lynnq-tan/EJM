@@ -234,10 +234,11 @@ static int executarCapturas(QApplication &app, const QString &diretorio,
             {"03-clientes.png", "Clientes"},
             {"04-colaboradores.png", "Colaboradores"},
             {"05-prospeccao.png", "Prospecção"},
-            {"06-contratos.png", "Contratos"},
-            {"07-financeiro.png", "Financeiro"},
-            {"08-diretoria.png", "Diretoria"},
-            {"09-perfil.png", "Meu Perfil"},
+            {"06-inteligencia.png", "Inteligência"},
+            {"07-contratos.png", "Contratos"},
+            {"08-financeiro.png", "Financeiro"},
+            {"09-diretoria.png", "Diretoria"},
+            {"10-perfil.png", "Meu Perfil"},
         };
 
         auto capturar = std::make_shared<std::function<void(int)>>();

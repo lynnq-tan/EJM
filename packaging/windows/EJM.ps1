@@ -155,6 +155,9 @@ production:
         $headers = @{ Authorization = "Bearer $($login.token)" }
         Invoke-RestMethod -Uri "http://127.0.0.1:$Port/api/v1/graficos" `
             -Headers $headers -TimeoutSec 10 | Out-Null
+        $inteligencia = Invoke-RestMethod -Uri "http://127.0.0.1:$Port/api/v1/inteligencia" `
+            -Headers $headers -TimeoutSec 30
+        if (-not $inteligencia.resumo) { throw "Smoke test não recebeu o resumo de Inteligência." }
         Write-Host "Smoke test Windows do EJM passou."
         exit 0
     }
